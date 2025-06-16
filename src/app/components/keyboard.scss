@@ -1,0 +1,66 @@
+@use 'sass:color';
+
+.keyboard {
+	display: flex;
+	flex-direction: column;
+	margin-top: 2px;
+	margin-bottom: 2px;
+}
+
+.keyboard-row {
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	height: 30%;
+	margin-bottom: 3px;
+}
+
+.keyboard-letter {
+	height: 100%;
+	width: 10%;
+	margin: 2px;
+	border-radius: 3px;
+	text-align: center;
+	font-size: 4.2vh;
+	font-weight: 550;
+}
+
+@function shade($color, $percentage) {
+	@return color.mix(black, $color, $percentage);
+}
+
+.keyboard-letter-white {
+	@extend .keyboard-letter;
+	background-color: whitesmoke;
+	color: black;
+	&:hover {
+		background-color: shade(whitesmoke, 20%);
+		cursor: pointer;
+	}
+}
+
+.keyboard-letter-gray {
+	@extend .keyboard-letter;
+	background-color: darkgray;
+	color: white;
+}
+
+.keyboard-letter-green {
+	@extend .keyboard-letter;
+	background-color: darkgreen;
+	color: white;
+	&:hover {
+		background-color: shade(darkgreen, 20%);
+		cursor: pointer;
+	}
+}
+
+.keyboard-letter-yellow {
+	@extend .keyboard-letter;
+	background-color: darkgoldenrod;
+	color: white;
+	&:hover {
+		background-color: shade(darkgoldenrod, 20%);
+		cursor: pointer;
+	}
+}
