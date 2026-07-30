@@ -16,7 +16,7 @@ import {
   gameReducer,
   initialState,
   MAX_GUESSES,
-  pickAnswer,
+  nextAnswer,
   type GameState,
 } from "../model/gameReducer";
 import { scoreGuess } from "../model/scoring";
@@ -56,7 +56,7 @@ export function Game(): JSX.Element {
   const dialogButtonRef = useRef<HTMLButtonElement>(null);
 
   const newGame = useCallback(() => {
-    dispatch({ type: "newGame", answer: pickAnswer() });
+    dispatch({ type: "newGame", answer: nextAnswer() });
   }, []);
 
   /**

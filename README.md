@@ -79,6 +79,22 @@ Use `npm run preview` rather than a plain static server: the built HTML prefixes
 `/word-up`, so serving `out/` at the domain root produces a page with no CSS or JS — exactly the
 failure that would otherwise only show up after deploying.
 
+### Pinning the answer
+
+In development, `?answer=` fixes the word, which is the only practical way to reproduce a specific
+case by hand — the answer is deliberately not logged anywhere.
+
+```
+http://localhost:3000/word-up/?answer=lemon
+```
+
+Then guess `ALLEY`: `LEMON` has a single `L`, so exactly one of the two `L` tiles should light up.
+The word must be an accepted guess, otherwise it is ignored with a console warning and a random
+answer is used instead. The override re-applies on every new game, so a case can be replayed.
+
+`process.env.NODE_ENV` is inlined at build time, so this branch is eliminated from the production
+bundle — the deployed game does not read the parameter and cannot be rigged.
+
 ## Word lists
 
 The dictionaries are generated once and committed to

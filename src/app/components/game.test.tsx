@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ANSWERS, WORD_LENGTH } from "../data/words";
@@ -132,6 +132,71 @@ describe("submitting", () => {
 
     expect(screen.getByRole("button", { name: /^c,/i }).getAttribute("data-state")).toBe("absent");
     expect(screen.getByRole("button", { name: /^e,/i }).getAttribute("data-state")).toBe("present");
+  });
+});
+
+describe("the ?answer override", () => {
+  /** Sets the query string jsdom reports, without navigating. */
+  function setQuery(query: string) {
+    window.history.replaceState({}, "", `/${query}`);
+  }
+
+  afterEach(() => setQuery(""));
+
+  it("pins the answer, beating the random pick", () => {
+    // `pinAnswer` in beforeEach makes the random draw return `lemon`; the URL
+    // must win, so guessing `abbey` is what wins the game.
+    setQuery("?answer=abbey");
+    render(<Game />);
+
+    play("abbey");
+    expect(screen.getByText("You win!")).toBeTruthy();
+  });
+
+  it("tolerates case and surrounding whitespace", () => {
+    setQuery("?answer=%20ABBEY%20");
+    render(<Game />);
+
+    play("abbey");
+    expect(screen.getByText("You win!")).toBeTruthy();
+  });
+
+  it("still applies after starting another game, so a case can be replayed", () => {
+    setQuery("?answer=abbey");
+    render(<Game />);
+
+    play("abbey");
+    act(() => {
+      // Scoped to the dialog: the header carries a "New game" button too.
+      within(screen.getByRole("dialog")).getByRole("button", { name: /new game/i }).click();
+    });
+
+    play("abbey");
+    expect(screen.getByText("You win!")).toBeTruthy();
+  });
+
+  it("falls back to a random answer when the word is not an accepted guess", () => {
+    // An answer the player could never type would make the game unwinnable.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    setQuery("?answer=zzzzz");
+    render(<Game />);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("zzzzz"));
+    // Fell back to the pinned random draw.
+    play(ANSWER);
+    expect(screen.getByText("You win!")).toBeTruthy();
+  });
+
+  it("reproduces the duplicate-letter case by hand", () => {
+    // The whole point of the override: `lemon` has a single L, so guessing
+    // `alley` must light exactly one of the two L tiles.
+    setQuery("?answer=lemon");
+    render(<Game />);
+
+    play("alley");
+
+    const scored = [...tiles()].slice(0, WORD_LENGTH).map((t) => t.getAttribute("data-state"));
+    expect(scored).toEqual(["absent", "present", "absent", "present", "absent"]);
   });
 });
 

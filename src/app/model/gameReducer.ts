@@ -72,6 +72,40 @@ export function pickAnswer(): string {
   return ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
 }
 
+/** Query parameter that pins the answer during development. */
+const ANSWER_PARAM = "answer";
+
+/**
+ * The answer to start a game with.
+ *
+ * In development, `?answer=lemon` pins it, which is the only practical way to
+ * reproduce a specific case by hand — duplicate letters above all, since the
+ * answer is deliberately not logged anywhere. The override is re-applied on
+ * every new game while the parameter is present, so a case can be replayed.
+ *
+ * `process.env.NODE_ENV` is inlined at build time, so this whole branch is
+ * eliminated from the production bundle: the deployed game cannot be rigged, and
+ * the parameter is not even read there.
+ */
+export function nextAnswer(): string {
+  if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+    const requested = new URLSearchParams(window.location.search).get(ANSWER_PARAM);
+
+    if (requested !== null) {
+      const answer = requested.trim().toLowerCase();
+
+      // The answer must be a legal guess, or the player could never type it.
+      if (VALID_GUESSES.has(answer)) return answer;
+
+      console.warn(
+        `Ignoring ?${ANSWER_PARAM}=${requested}: not an accepted ${WORD_LENGTH}-letter guess.`,
+      );
+    }
+  }
+
+  return pickAnswer();
+}
+
 /**
  * Attaches a toast to a state without disturbing anything else.
  */
