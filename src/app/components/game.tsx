@@ -142,10 +142,13 @@ export function Game(): JSX.Element {
   return (
     <div className="app">
       <header className="header">
-        <h1 className="header__title">Word-Up</h1>
-        <button type="button" className="header__action" onClick={newGame}>
-          New game
-        </button>
+        {/* The bar is full width; this keeps its contents on the game column. */}
+        <div className="header__inner">
+          <h1 className="header__title">Word-Up</h1>
+          <button type="button" className="header__action" onClick={newGame}>
+            New game
+          </button>
+        </div>
       </header>
 
       <main className="game">

@@ -1,16 +1,41 @@
 .app {
+  /**
+   * The one width the header, board and keyboard all take, so their outer edges
+   * line up. Defined here rather than on `.game` so the header can reach it too.
+   *
+   * Height-aware on purpose. The board is five columns of square tiles, so its
+   * height is ~1.2x whatever width this resolves to — meaning a wider column is
+   * also a taller one, and a fixed width would overflow short windows. The middle
+   * term is the widest column whose board still fits the space left over after
+   * the ~17.5rem of chrome and keyboard above and below it, so the layout scales
+   * continuously instead of jumping between breakpoints.
+   *
+   * 28rem caps it on large screens; 15rem stops it collapsing on tiny ones.
+   */
+  --content-width: clamp(15rem, calc((100dvh - 17.5rem) / 1.2), min(100%, 28rem));
+
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
 }
 
 .header {
+  border-bottom: 1px solid var(--border);
+  /* Matches `.game`'s horizontal padding so that when the column is width-bound
+   * rather than height-bound, `100%` resolves to the same value in both and the
+   * edges still line up. */
+  padding: 0.5rem;
+}
+
+/* The bar spans the viewport; its contents align to the game column. */
+.header__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--border);
+
+  width: var(--content-width);
+  margin: 0 auto;
 }
 
 .header__title {
@@ -36,17 +61,6 @@
 }
 
 .game {
-  /**
-   * The single width the board and the keyboard both take, so their outer edges
-   * line up. Defining it once here is what keeps them locked together — sizing
-   * them independently is how they drifted apart.
-   *
-   * 21rem is the compromise: wide enough that keys are not uncomfortably narrow
-   * (ten per row against the board's five columns), and short enough that the
-   * board it implies still clears a 375x667 phone viewport without scrolling.
-   */
-  --content-width: min(100%, 21rem);
-
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -57,24 +71,6 @@
   width: 100%;
   margin: 0 auto;
   padding: 0.75rem 0.5rem;
-}
-
-/* Short viewports — small phones, landscape, split screens — step the column
- * down so the keyboard stays reachable instead of being pushed below the fold.
- * Both elements follow the same variable, so they stay aligned at every size.
- *
- * A board 21rem wide is ~404px tall, which together with the keyboard and chrome
- * overflows a 667px-tall viewport by a few pixels — hence the first step. */
-@media (max-height: 700px) {
-  .game {
-    --content-width: min(100%, 19rem);
-  }
-}
-
-@media (max-height: 600px) {
-  .game {
-    --content-width: min(100%, 18rem);
-  }
 }
 
 .board {
