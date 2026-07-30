@@ -10,6 +10,9 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  // `eslint .` walks the whole tree, so build output has to be excluded
+  // explicitly — only node_modules is ignored by default in flat config.
+  { ignores: [".next/**", "out/**", "next-env.d.ts"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 

@@ -1,152 +1,196 @@
-@use 'sass:color';
-
-.title {
-	text-align: center;
-	font-style: italic;
-	font-weight: 1000;
-	font-size: 6vh;
-	height: 10%;
-	text-overflow: clip;
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
-.guess-list {
-	display: flex;
-	flex-direction: column;
-	width: 100%;
-	height: 60%;
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.keyboard {
-	height: 20%;
+.header__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.controls {
-	display: flex;
-	align-content: stretch;
-	width: 100%;
-	height: 8%;
-	margin-top: 3px;
+.header__action {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-@function shade($color, $percentage) {
-	@return color.mix(black, $color, $percentage);
+.header__action:hover {
+  border-color: var(--muted);
 }
 
-.control-button {
-	padding: 5px;
-	border-radius: 5px;
-	margin: 3px;
-	flex-grow: 1;
-	font-weight: 550;
-	font-size: 4vh;
+.game {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1rem 0.5rem;
 }
 
-.submit-button {
-	@extend .control-button;
-	background-color: green;
-	&:hover {
-		background-color: shade(green, 20%);
-		cursor: pointer;
-	}
+.board {
+  display: grid;
+  grid-template-rows: repeat(var(--rows), auto);
+  gap: var(--gap);
+
+  /* Width is the only thing set here; the tiles' own 1:1 aspect ratio decides
+   * the height. That is what removes the viewport-percentage sizing this layout
+   * used to depend on, which broke as soon as the window was not desktop-shaped.
+   *
+   * 19rem keeps the board, keyboard and chrome inside a 375x667 phone viewport
+   * without scrolling. */
+  width: min(100%, 19rem);
+
+  /* Establishes the container that tile font sizes are measured against. */
+  container-type: inline-size;
 }
 
-.reset-button {
-	@extend .control-button;
-	background-color: darkred;
-	&:hover {
-		background-color: shade(darkred, 20%);
-		cursor: pointer;
-	}
+/* Short viewports — landscape phones, split screens — get a smaller board so
+ * the keyboard stays reachable rather than being pushed below the fold. */
+@media (max-height: 600px) {
+  .board {
+    width: min(100%, 13rem);
+  }
 }
 
-.back-button {
-	@extend .control-button;
-	background-color: darkgray;
-	color: black;
-	&:hover {
-		background-color: shade(darkgray, 20%);
-		cursor: pointer;
-	}
+.footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
 }
 
-.pop-up-container {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100vw;
-	height: 100vh;
-	background-color: rgba($color: #000000, $alpha: 0.25);
-	display: flex;
-	justify-content: center;
-	align-items: center;
+.footer a {
+  color: inherit;
 }
 
-@keyframes drop-down-then-up {
-	0% {top: -5%;}
-	30% {top: 12%;}
-	70% {top: 12%;}
-	100% {top: -10%;}
+/** Transient message for a rejected guess. */
+.toast {
+  position: fixed;
+  top: 4.5rem;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius);
+  /* Inverted against the page so it reads as an overlay in either theme. */
+  background: var(--fg);
+  color: var(--bg);
+
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+
+  animation: toast-in 160ms ease-out;
 }
 
-.not-a-word {
-	background-color: whitesmoke;
-	color: black;
-	border-radius: 5px;
-	text-align: center;
-	width: fit-content;
-	padding: 5px 25px 5px 25px;
-	font-size: 20;
-	font-weight: 550;
-	position: absolute;
-	animation-name: drop-down-then-up;
-	animation-duration: 1.25s;
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
-.win {
-	background-color: lightgray;
-	color: black;
-	padding: 60px;
-	border-radius: 5px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
 
-	.win-text {
-		text-align: center;
-		margin-bottom: 20px;
-		font-size: 20;
-		font-weight: 550;
-	}
+  display: grid;
+  place-items: center;
+  padding: 1rem;
 
-	.reset-button {
-		font-size: 20;
-		font-weight: 550;
-		color: white;
-		padding: 10px;
-	}
+  background: rgb(0 0 0 / 55%);
+  animation: fade-in 160ms ease-out;
 }
 
-.lose {
-	background-color: lightgray;
-	color: black;
-	padding: 60px;
-	border-radius: 5px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
+.dialog {
+  width: min(100%, 20rem);
+  padding: 1.75rem;
 
-	.lose-text {
-		text-align: center;
-		margin-bottom: 20px;
-		font-size: 20;
-		font-weight: 550;
-	}
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
 
-	.reset-button {
-		font-size: 20;
-		font-weight: 550;
-		color: white;
-		padding: 10px;
-		width: fit-content;
-	}
+  text-align: center;
+}
+
+.dialog__heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.dialog__detail {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+}
+
+.dialog__detail strong {
+  color: var(--fg);
+  text-transform: uppercase;
+}
+
+.dialog__action {
+  width: 100%;
+  padding: 0.75rem;
+
+  border: none;
+  border-radius: var(--radius);
+  background: var(--correct);
+  color: var(--on-correct);
+
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.dialog__action:hover {
+  background-image: linear-gradient(rgb(0 0 0 / 18%), rgb(0 0 0 / 18%));
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .overlay {
+    animation: none;
+  }
 }
