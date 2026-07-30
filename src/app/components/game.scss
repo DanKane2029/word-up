@@ -7,12 +7,17 @@
    * height is ~1.2x whatever width this resolves to — meaning a wider column is
    * also a taller one, and a fixed width would overflow short windows. The middle
    * term is the widest column whose board still fits the space left over after
-   * the ~17.5rem of chrome and keyboard above and below it, so the layout scales
-   * continuously instead of jumping between breakpoints.
+   * everything above and below it, so the layout scales continuously instead of
+   * jumping between breakpoints.
+   *
+   * The 17.75rem is that fixed overhead measured out: header 3rem, the game's own
+   * padding 1.5rem, the board-to-keyboard gap 1rem, keyboard 9rem, footer 2.6rem.
+   * It has to be kept in step with those; if one of them changes materially, this
+   * number moves with it.
    *
    * 28rem caps it on large screens; 15rem stops it collapsing on tiny ones.
    */
-  --content-width: clamp(15rem, calc((100dvh - 17.5rem) / 1.2), min(100%, 28rem));
+  --content-width: clamp(15rem, calc((100dvh - 17.75rem) / 1.2), min(100%, 28rem));
 
   display: flex;
   flex-direction: column;
@@ -65,8 +70,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+
+  /* The board and keyboard are one unit, centred in the space between the header
+   * and footer. `space-between` used to pin the keyboard to the bottom edge,
+   * which opened an arbitrary gap below the board that grew with the window.
+   *
+   * `safe` matters below about 560px tall, where the column hits its minimum and
+   * the stack no longer fits: plain `center` would split the overflow across both
+   * ends and push the top of the board up under the header. `safe` falls back to
+   * start-alignment in exactly that case.
+   *
+   * No paired fallback declaration here on purpose — the CSS minifier dedupes
+   * repeated properties and keeps only the last, so it would be dropped anyway.
+   * Browsers too old for the keyword ignore the property and use start-alignment,
+   * which is a fine outcome: the board and keyboard stay together at the top. */
+  justify-content: safe center;
+  gap: 1rem;
 
   width: 100%;
   margin: 0 auto;
