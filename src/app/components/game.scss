@@ -3,21 +3,27 @@
    * The one width the header, board and keyboard all take, so their outer edges
    * line up. Defined here rather than on `.game` so the header can reach it too.
    *
-   * Height-aware on purpose. The board is five columns of square tiles, so its
-   * height is ~1.2x whatever width this resolves to — meaning a wider column is
-   * also a taller one, and a fixed width would overflow short windows. The middle
-   * term is the widest column whose board still fits the space left over after
-   * everything above and below it, so the layout scales continuously instead of
-   * jumping between breakpoints.
+   * This is the whole layout in a single value: the board and keyboard hold fixed
+   * proportions, so their combined height is a known multiple of this width, and
+   * the width is therefore whatever makes that height exactly fill the space
+   * left over. Grow the window and the column widens to match; shrink it and the
+   * column narrows. Nothing is capped on the long axis, so the pair always fills
+   * the available height rather than topping out at some fixed size.
    *
-   * The 17.75rem is that fixed overhead measured out: header 3rem, the game's own
-   * padding 1.5rem, the board-to-keyboard gap 1rem, keyboard 9rem, footer 2.6rem.
-   * It has to be kept in step with those; if one of them changes materially, this
-   * number moves with it.
+   * The 1.56 divisor is where the aspect ratio lives:
+   *   board    6 rows of square tiles across 5 columns  = 1.20 x width
+   *   keyboard 3 rows at 12cqw each (see keyboard.scss) = 0.36 x width
+   * Change either of those and this divisor moves with it.
    *
-   * 28rem caps it on large screens; 15rem stops it collapsing on tiny ones.
+   * The 10rem is the fixed overhead that does *not* scale: header ~3.2rem, the
+   * game's own padding 1.5rem, footer ~2.7rem, and the internal gaps, plus a
+   * little slack so rounding never tips into a scrollbar.
+   *
+   * `100%` bounds it on narrow windows, where width runs out before height does.
+   * 15rem stops it collapsing on very short ones — the one case where the stack
+   * is allowed to overflow, which is what `safe center` on `.game` handles.
    */
-  --content-width: clamp(15rem, calc((100dvh - 17.75rem) / 1.2), min(100%, 28rem));
+  --content-width: clamp(15rem, calc((100dvh - 10rem) / 1.56), 100%);
 
   display: flex;
   flex-direction: column;

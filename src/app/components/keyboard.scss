@@ -3,9 +3,15 @@
   flex-direction: column;
   gap: var(--gap);
 
-  /* Shares the board's width (set on .game) so the two line up. Falls back to
+  /* Shares the board's width (set on .app) so the two line up. Falls back to
    * filling its container if used outside the game layout. */
   width: var(--content-width, 100%);
+
+  /* Makes this element the reference for the `cqw` units below, so key size is a
+   * proportion of the keyboard's own width. Deliberately not `--content-width`
+   * directly: that value contains a `100%` term, which would re-resolve against
+   * each descendant's own containing block rather than the keyboard's. */
+  container-type: inline-size;
 }
 
 .keyboard__row {
@@ -20,8 +26,13 @@
    * extra keys do not overflow on narrow screens. */
   flex: 1 1 0;
   min-width: 0;
-  /* Comfortably above the 24px minimum target size, and thumb-friendly. */
-  height: clamp(2.75rem, 8vw, 3.5rem);
+
+  /* Proportional to the keyboard's width, which is what lets the board and
+   * keyboard scale as one unit and keep a constant combined aspect ratio. At
+   * 12cqw against ten keys per row a key lands at roughly 3:4, matching Wordle's
+   * proportions. The floor keeps it a comfortable touch target on small screens,
+   * the only size at which the ratio gives a little. */
+  height: max(2.25rem, 12cqw);
 
   display: grid;
   place-items: center;
@@ -32,7 +43,9 @@
   background: var(--key-bg);
   color: var(--key-fg);
 
-  font-size: clamp(0.75rem, 3.5vw, 1.125rem);
+  /* Also keyboard-relative, so a label holds its proportion to the key as the
+   * whole column grows. */
+  font-size: clamp(0.75rem, 4.5cqw, 2rem);
   font-weight: 700;
   text-transform: uppercase;
   user-select: none;
@@ -42,7 +55,7 @@
 
 .key--wide {
   flex: 1.5 1 0;
-  font-size: clamp(0.625rem, 2.5vw, 0.875rem);
+  font-size: clamp(0.625rem, 2.6cqw, 1.25rem);
 }
 
 .key:hover {
@@ -68,15 +81,6 @@
 .key[data-state="absent"] {
   background: var(--absent);
   color: var(--on-absent);
-}
-
-/* On a short viewport, give the board its height back by making the keys
- * shorter rather than narrower — narrowing them would crush the ten-per-row top
- * row far faster than losing a little height costs. */
-@media (max-height: 600px) {
-  .key {
-    height: clamp(2rem, 6vw, 2.5rem);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

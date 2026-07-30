@@ -17,8 +17,10 @@
   color: var(--fg);
 
   /* Measured against the board's width, so the glyph keeps its proportion to the
-   * tile at every board size — roughly half the tile, matching Wordle. */
-  font-size: clamp(1rem, 11cqw, 2.75rem);
+   * tile at every board size — roughly half the tile, matching Wordle. The upper
+   * bound is only a sanity stop; the board now scales with the window, so this
+   * must not cap out at ordinary sizes the way a small maximum would. */
+  font-size: clamp(1rem, 11cqw, 5rem);
   font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
