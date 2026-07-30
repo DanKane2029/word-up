@@ -13,7 +13,7 @@
 
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  background: transparent;
+  background: var(--tile-empty-bg);
   color: var(--fg);
 
   /* Measured against the board's width, so the glyph keeps its proportion to the
@@ -66,10 +66,13 @@
 }
 
 @keyframes tile-reveal {
+  /* Must match the unplayed tile exactly: with `fill-mode: both` a tile holds
+   * this frame through its stagger delay, so any mismatch shows as a flash on
+   * the tiles still waiting their turn. */
   0%,
   49.9% {
     transform: rotateX(0deg);
-    background: transparent;
+    background: var(--tile-empty-bg);
     color: var(--fg);
     border-color: var(--muted);
   }

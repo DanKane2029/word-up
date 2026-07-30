@@ -31,6 +31,10 @@
   --key-bg: #d3d6da;
   --key-fg: #1a1a1b;
 
+  /* Fill for a tile that has not been played yet. Previously transparent, which
+   * left the board reading as bare outlines on the page colour. */
+  --tile-empty-bg: #f6f7f8;
+
   /* Eliminated keys get their own pair rather than reusing `--absent`.
    *
    * A key's job is to contrast with the *unused* keys next to it, which is a
@@ -61,8 +65,17 @@
     --absent: #4a4e51;
     --on-absent: #e8e8e8;
 
-    --key-bg: #565758;
+    /* Lifted from #565758. Reads more clearly against the page (2.6:1 to 3.3:1)
+     * and, usefully, also opens the gap to an eliminated key from 2.1:1 to
+     * 2.7:1. Stops here rather than going lighter so the label stays at 4.6:1,
+     * inside AA for normal text. */
+    --key-bg: #666869;
     --key-fg: #e8e8e8;
+
+    /* Just enough above the page colour to give an unplayed tile a face instead
+     * of a hole. Deliberately kept clear of the played-but-absent tile (1.9:1),
+     * which is the state it must never be mistaken for. */
+    --tile-empty-bg: #232326;
 
     /* Almost black, but measurably lighter than `--bg` so an eliminated key still
      * reads as a key rather than a gap in the keyboard. Against `--key-bg` this
