@@ -2,7 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap);
-  width: 100%;
+
+  /* Shares the board's width (set on .game) so the two line up. Falls back to
+   * filling its container if used outside the game layout. */
+  width: var(--content-width, 100%);
 }
 
 .keyboard__row {
@@ -65,6 +68,15 @@
 .key[data-state="absent"] {
   background: var(--absent);
   color: var(--on-absent);
+}
+
+/* On a short viewport, give the board its height back by making the keys
+ * shorter rather than narrower — narrowing them would crush the ten-per-row top
+ * row far faster than losing a little height costs. */
+@media (max-height: 600px) {
+  .key {
+    height: clamp(2rem, 6vw, 2.5rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -36,17 +36,45 @@
 }
 
 .game {
+  /**
+   * The single width the board and the keyboard both take, so their outer edges
+   * line up. Defining it once here is what keeps them locked together — sizing
+   * them independently is how they drifted apart.
+   *
+   * 21rem is the compromise: wide enough that keys are not uncomfortably narrow
+   * (ten per row against the board's five columns), and short enough that the
+   * board it implies still clears a 375x667 phone viewport without scrolling.
+   */
+  --content-width: min(100%, 21rem);
+
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
 
   width: 100%;
-  max-width: 30rem;
   margin: 0 auto;
-  padding: 1rem 0.5rem;
+  padding: 0.75rem 0.5rem;
+}
+
+/* Short viewports — small phones, landscape, split screens — step the column
+ * down so the keyboard stays reachable instead of being pushed below the fold.
+ * Both elements follow the same variable, so they stay aligned at every size.
+ *
+ * A board 21rem wide is ~404px tall, which together with the keyboard and chrome
+ * overflows a 667px-tall viewport by a few pixels — hence the first step. */
+@media (max-height: 700px) {
+  .game {
+    --content-width: min(100%, 19rem);
+  }
+}
+
+@media (max-height: 600px) {
+  .game {
+    --content-width: min(100%, 18rem);
+  }
 }
 
 .board {
@@ -56,22 +84,11 @@
 
   /* Width is the only thing set here; the tiles' own 1:1 aspect ratio decides
    * the height. That is what removes the viewport-percentage sizing this layout
-   * used to depend on, which broke as soon as the window was not desktop-shaped.
-   *
-   * 19rem keeps the board, keyboard and chrome inside a 375x667 phone viewport
-   * without scrolling. */
-  width: min(100%, 19rem);
+   * used to depend on, which broke as soon as the window was not desktop-shaped. */
+  width: var(--content-width);
 
   /* Establishes the container that tile font sizes are measured against. */
   container-type: inline-size;
-}
-
-/* Short viewports — landscape phones, split screens — get a smaller board so
- * the keyboard stays reachable rather than being pushed below the fold. */
-@media (max-height: 600px) {
-  .board {
-    width: min(100%, 13rem);
-  }
 }
 
 .footer {
