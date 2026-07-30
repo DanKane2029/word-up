@@ -97,8 +97,15 @@
 }
 
 .key[data-state="absent"] {
-  background: var(--absent);
-  color: var(--on-absent);
+  background: var(--key-absent);
+  color: var(--on-key-absent);
+}
+
+/* The shared hover wash darkens, which is invisible on a near-black key, so
+ * eliminated keys lighten instead. Works in both themes, since this key is the
+ * darkest thing on the keyboard either way. */
+.key[data-state="absent"]:hover {
+  background-image: linear-gradient(rgb(255 255 255 / 14%), rgb(255 255 255 / 14%));
 }
 
 @media (prefers-reduced-motion: reduce) {

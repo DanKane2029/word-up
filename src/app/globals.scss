@@ -31,6 +31,16 @@
   --key-bg: #d3d6da;
   --key-fg: #1a1a1b;
 
+  /* Eliminated keys get their own pair rather than reusing `--absent`.
+   *
+   * A key's job is to contrast with the *unused* keys next to it, which is a
+   * different problem from a tile's: a tile only has to look distinct from an
+   * empty outlined slot. Sharing one value forced a compromise, and the key side
+   * lost — it sat barely a step away from `--key-bg`. Near-black separates it
+   * decisively while still reading as struck-out rather than as a hole. */
+  --key-absent: #3a3d41;
+  --on-key-absent: #ffffff;
+
   --gap: 0.375rem;
   --radius: 0.25rem;
 }
@@ -53,6 +63,13 @@
 
     --key-bg: #565758;
     --key-fg: #e8e8e8;
+
+    /* Almost black, but measurably lighter than `--bg` so an eliminated key still
+     * reads as a key rather than a gap in the keyboard. Against `--key-bg` this
+     * is a 2.1:1 step, up from the 1.16:1 that made the two nearly identical.
+     * The dimmer label keeps the letter legible while letting the key recede. */
+    --key-absent: #26262a;
+    --on-key-absent: #a1a3a5;
   }
 }
 

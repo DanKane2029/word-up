@@ -24,7 +24,7 @@ Six guesses to find a five-letter word. Each guess colours in to tell you how cl
   every key is a real focusable button.
 - **Screen-reader support** — tiles and keys announce their state, and a live region reports
   progress and the result.
-- **Light and dark themes** following the OS setting, with contrast-checked tile colours.
+- **Light and dark themes** following the OS setting, with contrast-checked tile and key colours.
 - **Animated reveals** that respect `prefers-reduced-motion`.
 - **Fully static.** No server, no API calls, no analytics, no tracking.
 
