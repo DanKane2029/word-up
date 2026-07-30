@@ -1,0 +1,7 @@
+Marker file: disables Jekyll processing on GitHub Pages.
+
+Without it Pages runs the built output through Jekyll, which ignores every path
+beginning with an underscore — including Next's `_next/` directory, so all of the
+CSS and JS would 404 and the deployed page would render unstyled and inert.
+
+Next copies everything in `public/` to the root of `out/` during the build.
