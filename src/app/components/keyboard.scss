@@ -55,7 +55,25 @@
 
 .key--wide {
   flex: 1.5 1 0;
+
+  /* Smaller than a letter key because this has to fit a word: "ENTER" set at the
+   * letter size would run past even a 1.5-share key. */
   font-size: clamp(0.625rem, 2.6cqw, 1.25rem);
+}
+
+/**
+ * A wide key whose label is one symbol, not a word.
+ *
+ * The size above exists only to fit "Enter", so a lone glyph was being shrunk
+ * for no reason. Set a touch larger than a letter key, since symbols like ⌫
+ * carry less ink than a capital and read smaller at the same font size.
+ *
+ * Must follow `.key--wide`: same specificity, so source order decides.
+ */
+.key--glyph {
+  font-size: clamp(0.875rem, 5cqw, 2.25rem);
+  /* The glyph sits high in its em box in many system fonts. */
+  line-height: 1;
 }
 
 .key:hover {

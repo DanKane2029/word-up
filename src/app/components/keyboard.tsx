@@ -27,10 +27,20 @@ interface SpecialKey {
   label: string;
   /** Announced instead of {@link label}, which may be a bare symbol. */
   ariaLabel: string;
+  /**
+   * The label is a single symbol rather than a word, so it can be set as large
+   * as the letter keys. Words on these wider keys cannot — see keyboard.scss.
+   */
+  glyph?: boolean;
 }
 
 const ENTER: SpecialKey = { key: ENTER_KEY, label: "Enter", ariaLabel: "Enter, submit guess" };
-const BACKSPACE: SpecialKey = { key: BACKSPACE_KEY, label: "⌫", ariaLabel: "Backspace, delete letter" };
+const BACKSPACE: SpecialKey = {
+  key: BACKSPACE_KEY,
+  label: "⌫",
+  ariaLabel: "Backspace, delete letter",
+  glyph: true,
+};
 
 /**
  * Standard QWERTY, with Enter and Backspace flanking the bottom row.
@@ -73,11 +83,15 @@ export function Keyboard({ letterStates, onKey }: KeyboardProps): JSX.Element {
                 ? `${key}, ${STATE_LABELS[state]}`
                 : key;
 
+            const classes = ["key"];
+            if (special) classes.push("key--wide");
+            if (special && entry.glyph) classes.push("key--glyph");
+
             return (
               <button
                 type="button"
                 key={key}
-                className={`key${special ? " key--wide" : ""}`}
+                className={classes.join(" ")}
                 data-state={state}
                 aria-label={label}
                 onClick={() => onKey(key)}
