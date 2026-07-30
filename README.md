@@ -4,16 +4,20 @@ A Wordle clone you can play as many times as you like — no waiting for tomorro
 
 **▶ [Play it](https://dankane2029.github.io/word-up/)**
 
-Six guesses to find a five-letter word. Each guess colours in to tell you how close you were:
+| Dark | Light |
+|:---:|:---:|
+| ![Word-Up in dark mode: the guesses CRANE and MELON scored against the answer, with matching hints on the on-screen keyboard](docs/screenshots/gameplay-dark.png) | ![The same board in light mode](docs/screenshots/gameplay-light.png) |
 
-```
-  C  R  A  N  E     c, r, a not in the word · n and e are, but misplaced
-  L  E  M  O  N     every letter right, in the right place
-  ▔▔▔▔▔▔▔▔▔▔▔▔▔
-  green = right letter, right spot
-  yellow = right letter, wrong spot
-  grey = not in the word
-```
+Six guesses to find a five-letter word. Green means the right letter in the right place,
+yellow means it is in the word but somewhere else, and near-black means it is not in the
+word at all — on the board and on the keyboard alike.
+
+<p align="center">
+  <img
+    src="docs/screenshots/win-dark.png"
+    alt="The end-of-game dialog reading 'You win! Solved in 3 guesses' over the finished board"
+    width="420">
+</p>
 
 ## Features
 
@@ -74,6 +78,7 @@ npm run dev          # http://localhost:3000/word-up
 | `npm run build` | Static export to `out/` |
 | `npm run preview` | Serve `out/` at `/word-up`, the way Pages does |
 | `npm run build:words` | Regenerate the word lists |
+| `npm run screenshots` | Recapture the README screenshots |
 
 Use `npm run preview` rather than a plain static server: the built HTML prefixes every asset with
 `/word-up`, so serving `out/` at the domain root produces a page with no CSS or JS — exactly the
@@ -94,6 +99,20 @@ answer is used instead. The override re-applies on every new game, so a case can
 
 `process.env.NODE_ENV` is inlined at build time, so this branch is eliminated from the production
 bundle — the deployed game does not read the parameter and cannot be rigged.
+
+### Screenshots
+
+The images above are captured from the running app rather than made by hand, so they
+cannot drift into showing something it does not do. With `npm run dev` in another
+terminal:
+
+```bash
+npm i --no-save playwright-core   # not a project dependency; only needed to refresh
+npm run screenshots               # writes docs/screenshots/
+```
+
+`?answer=` pins the word and `prefers-reduced-motion` is forced on, so the board lands
+on the same settled state every run instead of racing the reveal animation.
 
 ## Word lists
 
@@ -126,7 +145,9 @@ src/app/
     └── keyboard.tsx      on-screen keyboard
 scripts/
 ├── build-word-lists.mjs  regenerates the dictionaries
-└── preview.mjs           basePath-aware static server
+├── preview.mjs           basePath-aware static server
+└── screenshots.mjs       recaptures the images above
+docs/screenshots/         README images, generated
 ```
 
 ## Deployment
