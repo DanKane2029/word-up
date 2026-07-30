@@ -1,42 +1,142 @@
 .guess {
-	display: flex;
-	justify-content: space-evenly;
-	width: 100%;
-	height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: var(--gap);
 }
 
+.tile {
+  /* Square tiles without any viewport maths: each column is 1fr of the board's
+   * width and the tile's height follows from its own aspect ratio. */
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
 
-.guess-block {
-	height: 96%;
-	width: 19%;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--unplayed);
+  color: var(--on-unplayed);
 
-	font-size: 6vh;
-	font-weight: 550;
-	text-align: center;
-	padding: 3px;
-	border-radius: 5px;
+  /* Measured against the board's width, so the glyph keeps its proportion to the
+   * tile at every board size — roughly half the tile, matching Wordle. The upper
+   * bound is only a sanity stop; the board now scales with the window, so this
+   * must not cap out at ordinary sizes the way a small maximum would. */
+  font-size: clamp(1rem, 11cqw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
 }
 
-.guess-block-white {
-	@extend .guess-block;
-	background-color: whitesmoke;
-	color: black;
+/* A typed but unsubmitted letter: darker border, and a brief pop so typing
+ * feels responsive. */
+.tile--filled:not(.tile--revealed) {
+  border-color: var(--muted);
+  animation: tile-pop 100ms ease-out;
 }
 
-.guess-block-green {
-	@extend .guess-block;
-	background-color: green;
-	color: white;
+/* Each score sets the pair of colours the reveal animation lands on. Declaring
+ * them as custom properties keeps the keyframes state-agnostic. */
+.tile[data-state="correct"] {
+  --tile-bg: var(--correct);
+  --tile-fg: var(--on-correct);
 }
 
-.guess-block-yellow {
-	@extend .guess-block;
-	background-color: darkgoldenrod;
-	color: white;
+.tile[data-state="present"] {
+  --tile-bg: var(--present);
+  --tile-fg: var(--on-present);
 }
 
-.guess-block-gray {
-	@extend .guess-block;
-	background-color: darkgray;
-	color: white;
+.tile[data-state="absent"] {
+  --tile-bg: var(--eliminated);
+  --tile-fg: var(--on-eliminated);
+}
+
+/**
+ * The reveal.
+ *
+ * The colour flips at the halfway point, while the tile is edge-on, so it looks
+ * like the face turns over to show the result. `both` fill mode plus the
+ * per-tile delay means a tile waits on the 0% frame — looking unrevealed — until
+ * its turn comes, and holds the 100% frame afterwards.
+ */
+.tile--revealed {
+  animation: tile-reveal 460ms ease forwards;
+  animation-delay: calc(var(--index) * 160ms);
+  animation-fill-mode: both;
+}
+
+@keyframes tile-reveal {
+  /* Must match the unplayed tile exactly: with `fill-mode: both` a tile holds
+   * this frame through its stagger delay, so any mismatch shows as a flash on
+   * the tiles still waiting their turn. */
+  0%,
+  49.9% {
+    transform: rotateX(0deg);
+    background: var(--unplayed);
+    color: var(--on-unplayed);
+    border-color: var(--muted);
+  }
+
+  50%,
+  100% {
+    background: var(--tile-bg);
+    color: var(--tile-fg);
+    border-color: var(--tile-bg);
+  }
+
+  50% {
+    transform: rotateX(90deg);
+  }
+
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes tile-pop {
+  from {
+    transform: scale(0.9);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Rejected guess: shake the row rather than only flashing a message, so the
+ * feedback is visible even if the toast is missed. */
+.guess--invalid {
+  animation: guess-shake 500ms ease;
+}
+
+@keyframes guess-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Drop the motion but keep the outcome: tiles must still end up coloured. */
+  .tile--filled:not(.tile--revealed),
+  .guess--invalid {
+    animation: none;
+  }
+
+  .tile--revealed {
+    animation: none;
+    background: var(--tile-bg);
+    color: var(--tile-fg);
+    border-color: var(--tile-bg);
+  }
 }

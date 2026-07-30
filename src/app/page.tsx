@@ -1,13 +1,11 @@
-'use client'
 import { Game } from "./components/game";
 
 /**
- * The parent component for the Game. Hosts all functionality for the app.
- * 
- * @returns {JSX.Element}
+ * The one route the site has.
+ *
+ * Kept as a server component so the page shell is prerendered at build time;
+ * `Game` opts into the client on its own.
  */
 export default function Home() {
-    return <div className="game">
-      <Game></Game>
-    </div>
+  return <Game />;
 }

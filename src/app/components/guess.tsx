@@ -1,65 +1,72 @@
-import { JSX } from 'react';
-import { GuessState } from '../model/enums';
-import { isGreen, isYellow } from '../model/gameLogic';
+import type { CSSProperties, JSX } from "react";
 
-import './guess.scss';
+import { WORD_LENGTH } from "../data/words";
+import type { TileState } from "../model/scoring";
+
+import "./guess.scss";
 
 /**
- * The properties passed to a Guess component. This componenet displays the current guess or past
- * guesses made by the user.
- * 
- * @property {GuessState} state - State that indicates whether the guess is currently being used by 
- * 								  the user, already submitted, or a future guess.
- * @property {string} word - The correct word all guesses are compared to.
- * @property {string} curGuess - The current guess the user has typed or is typing.
- * @property {string} submittedGuess - The final word the user submitted.
+ * One row of the board.
+ *
+ * @property letters - The word shown in this row. May be shorter than
+ *                     `WORD_LENGTH` while it is being typed, or empty.
+ * @property states - Scores for each letter once the row has been submitted, or
+ *                    `null` for the row in progress and rows not yet played.
+ * @property invalid - Set on the active row when a submission was rejected, to
+ *                     play a shake and draw the eye to it.
  */
 interface GuessProps {
-	state: GuessState;
-	word: string;
-	curGuess: string;
-	submittedGuess: string;
+  letters: string;
+  states: readonly TileState[] | null;
+  invalid?: boolean;
 }
+
+/** Score names for the screen-reader label on each tile. */
+const STATE_LABELS: Record<TileState, string> = {
+  correct: "correct",
+  present: "in the word, wrong position",
+  absent: "not in the word",
+};
 
 /**
- * Creates a Guess component. A guess component is a row of letters that the user can type letter into.
- * A guess component can also display past guesses with green, yellow, or gray letter boxes that indicate 
- * how accruate that guess was.
- * 
- * @param {GuessProps} props - The properties that are passed down into the guess component.
- * @returns {JSX.Element}
+ * Renders a row of letter tiles.
+ *
+ * The tile count comes from `WORD_LENGTH`, not from the answer's length, so the
+ * whole board is laid out on the very first paint — before an answer has been
+ * drawn — rather than collapsing to nothing and popping in.
  */
-function Guess(props: GuessProps): JSX.Element {
+export function Guess({ letters, states, invalid = false }: GuessProps): JSX.Element {
+  const submitted = states !== null;
 
-	return <div className='guess'>
-		{Array.from({length: props.word.length}, (a, i) => i).map((i: number) => {
-			const letter = props.state === GuessState.SUBMITTED
-				? props.submittedGuess.charAt(i)
-				: props.state === GuessState.CURRENT
-					? props.curGuess.charAt(i)
-					: "";
+  return (
+    <div className={`guess${invalid ? " guess--invalid" : ""}`}>
+      {Array.from({ length: WORD_LENGTH }, (_, index) => {
+        const letter = letters[index] ?? "";
+        const state = states?.[index];
 
-			let className = "guess-block";
-			if (props.state === GuessState.SUBMITTED) {
-				if (isGreen(i, letter, props.word)) {
-					className += "-green";
-				} else if (isYellow(i, props.submittedGuess, props.word)) {
-					className += "-yellow";
-				} else if (props.state === GuessState.SUBMITTED) {
-					className += "-gray";
-				}
-			}
-			 else {
-				className += "-white";
-			}
-			
-			return <div key={i} className={className}>
-				{
-					letter
-				}
-			</div>
-		})}
-	</div>
+        const classes = ["tile"];
+        if (letter !== "") classes.push("tile--filled");
+        if (submitted) classes.push("tile--revealed");
+
+        return (
+          <div
+            key={index}
+            className={classes.join(" ")}
+            // Drives the staggered reveal delay, purely in CSS.
+            style={{ "--index": index } as CSSProperties}
+            data-state={state}
+            aria-label={
+              letter === ""
+                ? "blank"
+                : state
+                  ? `${letter}, ${STATE_LABELS[state]}`
+                  : letter
+            }
+          >
+            {letter}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
-
-export { Guess };

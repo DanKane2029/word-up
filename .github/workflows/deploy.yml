@@ -1,0 +1,66 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Allows a redeploy from the Actions tab without pushing a commit.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Both required by actions/deploy-pages, which authenticates via OIDC.
+  pages: write
+  id-token: write
+
+# A queued deploy should wait for the running one, not race it. In-progress runs
+# are left to finish so a deployment is never half-applied.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      # `output: "export"` in next.config.ts makes this emit a static site to
+      # out/. The word lists are committed, so no step here needs the network.
+      - name: Build
+        run: npm run build
+
+      - name: Verify the export is Pages-ready
+        run: |
+          test -f out/index.html || { echo "::error::out/index.html missing"; exit 1; }
+          test -d out/_next    || { echo "::error::out/_next missing"; exit 1; }
+          # Without .nojekyll, Pages' Jekyll step strips directories beginning
+          # with an underscore and every asset under _next/ 404s.
+          test -f out/.nojekyll || { echo "::error::out/.nojekyll missing"; exit 1; }
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
