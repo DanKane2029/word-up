@@ -13,8 +13,8 @@
 
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  background: var(--tile-empty-bg);
-  color: var(--fg);
+  background: var(--unplayed);
+  color: var(--on-unplayed);
 
   /* Measured against the board's width, so the glyph keeps its proportion to the
    * tile at every board size — roughly half the tile, matching Wordle. The upper
@@ -47,8 +47,8 @@
 }
 
 .tile[data-state="absent"] {
-  --tile-bg: var(--absent);
-  --tile-fg: var(--on-absent);
+  --tile-bg: var(--eliminated);
+  --tile-fg: var(--on-eliminated);
 }
 
 /**
@@ -72,8 +72,8 @@
   0%,
   49.9% {
     transform: rotateX(0deg);
-    background: var(--tile-empty-bg);
-    color: var(--fg);
+    background: var(--unplayed);
+    color: var(--on-unplayed);
     border-color: var(--muted);
   }
 

@@ -16,34 +16,25 @@
   --border: #d3d6da;
   --focus: #1d6fe0;
 
-  /* Tile and key states.
+  /**
+   * The four states a letter can be in, each a background and its text colour.
+   *
+   * One set, shared by board tiles and keyboard keys, so a letter in a given
+   * state looks identical wherever it appears. They were briefly separate pairs,
+   * which meant the same state could drift to two different colours.
    *
    * `present` takes dark text rather than white: a yellow light enough to still
    * read as yellow cannot also carry white text at an accessible contrast
-   * ratio, whereas near-black on that yellow clears AA comfortably. */
+   * ratio, whereas near-black on that yellow clears AA comfortably.
+   */
+  --unplayed: #d3d6da;
+  --on-unplayed: #1a1a1b;
   --correct: #4e8a48;
   --on-correct: #ffffff;
   --present: #d6b02c;
   --on-present: #1a1a1b;
-  --absent: #6e7275;
-  --on-absent: #ffffff;
-
-  --key-bg: #d3d6da;
-  --key-fg: #1a1a1b;
-
-  /* Fill for a tile that has not been played yet. Previously transparent, which
-   * left the board reading as bare outlines on the page colour. */
-  --tile-empty-bg: #f6f7f8;
-
-  /* Eliminated keys get their own pair rather than reusing `--absent`.
-   *
-   * A key's job is to contrast with the *unused* keys next to it, which is a
-   * different problem from a tile's: a tile only has to look distinct from an
-   * empty outlined slot. Sharing one value forced a compromise, and the key side
-   * lost — it sat barely a step away from `--key-bg`. Near-black separates it
-   * decisively while still reading as struck-out rather than as a hole. */
-  --key-absent: #3a3d41;
-  --on-key-absent: #ffffff;
+  --eliminated: #3a3d41;
+  --on-eliminated: #ffffff;
 
   --gap: 0.375rem;
   --radius: 0.25rem;
@@ -58,31 +49,22 @@
     --border: #3a3a3c;
     --focus: #6fa8ff;
 
+    /* Reads at 3.3:1 against the page, with its label at 4.6:1 — inside AA for
+     * normal text, which is what stops this going lighter still. */
+    --unplayed: #666869;
+    --on-unplayed: #e8e8e8;
+
     --correct: #538d4e;
     --on-correct: #ffffff;
     --present: #cbaa32;
     --on-present: #1a1a1b;
-    --absent: #4a4e51;
-    --on-absent: #e8e8e8;
 
-    /* Lifted from #565758. Reads more clearly against the page (2.6:1 to 3.3:1)
-     * and, usefully, also opens the gap to an eliminated key from 2.1:1 to
-     * 2.7:1. Stops here rather than going lighter so the label stays at 4.6:1,
-     * inside AA for normal text. */
-    --key-bg: #666869;
-    --key-fg: #e8e8e8;
-
-    /* Just enough above the page colour to give an unplayed tile a face instead
-     * of a hole. Deliberately kept clear of the played-but-absent tile (1.9:1),
-     * which is the state it must never be mistaken for. */
-    --tile-empty-bg: #232326;
-
-    /* Almost black, but measurably lighter than `--bg` so an eliminated key still
-     * reads as a key rather than a gap in the keyboard. Against `--key-bg` this
-     * is a 2.1:1 step, up from the 1.16:1 that made the two nearly identical.
-     * The dimmer label keeps the letter legible while letting the key recede. */
-    --key-absent: #26262a;
-    --on-key-absent: #a1a3a5;
+    /* Almost black, but measurably lighter than `--bg`, so an eliminated letter
+     * reads as struck out rather than as a hole in the board or keyboard. The
+     * 2.7:1 step down from `--unplayed` is what makes the two tell apart at a
+     * glance; the dimmer label keeps the letter legible while it recedes. */
+    --eliminated: #26262a;
+    --on-eliminated: #a1a3a5;
   }
 }
 

@@ -40,8 +40,8 @@
 
   border: none;
   border-radius: var(--radius);
-  background: var(--key-bg);
-  color: var(--key-fg);
+  background: var(--unplayed);
+  color: var(--on-unplayed);
 
   /* Also keyboard-relative, so a label holds its proportion to the key as the
    * whole column grows. */
@@ -97,8 +97,8 @@
 }
 
 .key[data-state="absent"] {
-  background: var(--key-absent);
-  color: var(--on-key-absent);
+  background: var(--eliminated);
+  color: var(--on-eliminated);
 }
 
 /* The shared hover wash darkens, which is invisible on a near-black key, so
